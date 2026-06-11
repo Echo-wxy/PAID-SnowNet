@@ -1,0 +1,58 @@
+# PAID-SnowNet — Snow100K training/evaluation configuration
+# All hyper-parameters follow the paper (Methods / Experimental setup).
+
+seed: 42
+device: cuda            # 'cuda' or 'cpu'
+
+data:
+  # Standard Snow100K layout (matches the GridFormer release):
+  #   <root>/gt/   <root>/synthetic/   [<root>/mask/]
+  train_root: datasets/Snow100K/train
+  val_root:   datasets/Snow100K-S          # any held-out split with gt/synthetic
+  test_root:  datasets/Snow100K-S
+  crop_size: 256
+  use_mask: false          # Snow100K masks are optional and unused by default
+  num_workers: 8
+
+model:
+  # 'default' is faithful to the paper's described U-Net (base 64) and is light
+  # (~8 M params). 'paper_scale' widens channels to the reported ~45 M budget.
+  # Override spm_ch / unet_base directly to use a custom width.
+  preset: default          # default | paper_scale | custom
+  spm_ch: 64               # used when preset == custom
+  unet_base: 64            # used when preset == custom
+  rho_s: 0.9               # snow albedo
+
+sirm:
+  T: 3                     # unrolling iterations (Fig. 5 plateau)
+  eta0: 0.1
+  eps_a: 1.0e-8
+  alpha_w: 0.5             # w(p) = alpha_w*M + beta_w*tau + gamma_w  (Eq. 10)
+  beta_w: 0.3
+  gamma_w: 0.2
+  lam1: 0.01               # anisotropic TV weight  (Eq. 7)
+  lam2: 0.001              # Charbonnier TV weight
+  eps_c: 1.0e-3
+  detach_G: true           # AdaGrad accumulator as preconditioner (recommended)
+  use_snow_residual: true  # keep (1-M)*I_snow in the data residual
+  detach_snow: true        # detach I_snow inside the SIRM residual only
+
+loss:
+  lam_p: 0.5               # VGG-19 perceptual  (Eq. 12)
+  lam_e: 0.1               # Sobel edge
+  lam_phys: 0.1            # physics re-render consistency
+  lam_mask: 0.0            # optional snow-mask supervision (needs data.use_mask)
+  perceptual_pretrained: true
+
+train:
+  epochs: 200
+  batch_size: 32
+  optimizer: adam
+  lr: 1.0e-4
+  scheduler: cosine        # CosineAnnealingLR
+  eta_min: 1.0e-6
+  grad_clip: 1.0
+  amp: true                # mixed precision on CUDA
+  val_interval: 1          # epochs
+  save_dir: experiments/paidsnownet_snow100k
+  log_interval: 50         # iterations
