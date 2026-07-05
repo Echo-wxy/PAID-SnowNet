@@ -72,6 +72,12 @@ CUDA 12.4 on an NVIDIA RTX 4090).
 
 ## Data preparation
 
+This project uses **Snow100K** (Liu et al., 2018, IEEE TIP), available at
+<https://sites.google.com/view/yunfuliu/desnownet>. Cross-dataset evaluation
+also uses CSD (Chen et al., ICCV 2021), SRRS (Chen et al., ECCV 2020), and
+RealSnow (Wang et al., 2024). All datasets are obtained from their original
+publications; no data are redistributed by this repository.
+
 Use the paired layout (matches the public Snow100K / GridFormer release); pairs
 are matched by file name. See `datasets/README.md` for full details.
 
