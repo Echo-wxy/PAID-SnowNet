@@ -212,7 +212,7 @@ python -m tests.test_smoke     # forward/backward/iteration/metrics/overfit
 @article{paidsnownet2026,
   title   = {PAID-SnowNet: a physics-aware iterative desnowing network with
              spatially adaptive gradient optimization},
-  author  = {Zhou, Yilang and Wang, Yifan and and Wang, Yixin},
+  author  = {Zhou, Yilang and Wang, Yifan and Wang, Yixin},
   year    = {2026}
 }
 ```
